@@ -10,55 +10,47 @@
 | --- | --- |
 | 项目名称 | 拾光咖啡 SHIGUANG COFFEE（到店自提点单） |
 | 原型来源 | 个人 UI 原型图 `docs/design/拾光咖啡-UI原型.xd`（原始文件 `25计应8班-黄志勇.xd`） |
-| 技术栈 | Laravel 12 · PHP 8.3 · MySQL 8.4 · 原生 Blade + HTML/CSS/JS（无前端构建依赖） |
+| 技术栈 | Laravel 12 · PHP 8.3（随项目附带便携运行时）· SQLite（零配置，可切换 MySQL）· 原生 Blade + HTML/CSS/JS（无前端构建依赖） |
 | 还原页面 | 设计稿 **19 屏**（splash、登录、注册、首页 A/B/C、菜单、商品详情、商品大杯态、购物车、确认订单、支付成功、我的、我的订单、会员中心、搜索、规格弹层、收藏 toast、App Icon 品牌页） |
 | 路由页面 | **22 条页面路由**（15 个业务路径 + `/home-a` `/home-b` `/home-c` `/product-large` `/spec-modal` `/favorite-toast` 等状态/叠加态直链） |
 | 数据表 | **22 张**（15 张业务表含 `users` + `migrations` 表 + Laravel 6 张框架表） |
 | 模拟测试数据 | 1 个演示用户、14 款商品（菜单 8 款）、3 个分类、3 张轮播、9 张优惠券、2 个历史订单、3 项购物车、2 个兑换权益、2 个地址、12 条收藏、3 条搜索历史 |
 | 后端接口 | 页面路由 22 条 + API 36 条 + `/up` 健康检查 |
 | 加分功能 | **AI 咖啡顾问**：把 AI 真正做进产品（离线规则引擎 + 可选 DeepSeek/OpenAI 兼容大模型，白名单约束、自动回退） |
-| 自动化测试 | PHPUnit **36 个用例 / 411 条断言全部通过**；浏览器 E2E **93 / 93 通过，0 JS 报错** |
+| 展示适配 | 手机端保持 375×812 原型；电脑/投影端（≥1180px）增加深咖金调品牌展示外壳，答辩观感更完整 |
+| 自动化测试 | PHPUnit **37 个用例 / 430 条断言全部通过**；真实 Chrome 浏览器 E2E **93 / 93 通过，0 JS 报错** |
 | 交叉验证 | 独立子代理（不同模型）只读代码审查，发现 12 项风险，已完成加固并写入记录 |
 
 ## 二、快速开始
 
-### 方式 A：双击启动脚本（推荐，Windows）
+### 方式 A：Windows 双击启动（推荐，无需配置）
 
-双击项目根目录的 **`启动拾光咖啡.bat`**。脚本会自动：
+双击项目根目录的 **`启动拾光咖啡.bat`**，脚本会自动：
 
-1. 检查 PHP / vendor；必要时用 `.env.example` 生成 `.env` 与 APP_KEY；
-2. 确认 MySQL 3306 端口可用，未启动时尝试启动本机 Laragon MySQL；
-3. `CREATE DATABASE IF NOT EXISTS shiguang_coffee`（字符集 utf8mb4）；
-4. 执行 `php artisan migrate --force`，数据库为空时自动写入模拟测试数据；
-5. 在 `http://127.0.0.1:8001` 启动服务并打开浏览器。
+1. 优先选用项目内 `.runtime\php83\php.exe`（PHP 8.3.38，已启用 Laravel 所需扩展，命令行与网页均可用）；
+2. 没有 `.env` 时从 `.env.example` 生成并创建 APP_KEY；
+3. 使用项目内 **SQLite** 数据库 `database/database.sqlite`（无需 MySQL / Navicat）；首次运行自动迁移，空库自动写入演示数据；
+4. 在 **http://127.0.0.1:8001** 启动服务并自动打开浏览器。
 
-> 脚本里的 PHP / MySQL 路径是本机 Laragon 路径（`D:\VPN\laragon\...`），换电脑请在 `.bat` 顶部修改，或直接用方式 B。
+> 交付文件夹已附带 `.runtime/php83`（约 88MB）和 `vendor`，断网也能运行；`.runtime` 被 `.gitignore` 排除，从 GitHub 克隆时请自备 PHP 8.2+ 或复制该目录。
 
-### 方式 B：手动命令
+### 方式 B：手动命令（PowerShell / CMD）
 
 ```powershell
-# 1. 环境要求：PHP >= 8.2（本项目 8.3）、MySQL 8、PHP 扩展 pdo_mysql / mbstring / openssl / fileinfo
-# 2. 进入项目
 cd shiguang-coffee
 
-# 3. 安装依赖（交付包已带 vendor，可跳过；换机推荐执行）
-composer install
-
-# 4. 配置环境（交付包已带可用的本机 .env；换电脑请改 DB_ 配置）
-copy .env.example .env
-php artisan key:generate
-
-# 5. 创建数据库（MySQL 客户端或 Navicat）
-#    CREATE DATABASE shiguang_coffee CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-# 6. 建表并写入模拟测试数据
-php artisan migrate:fresh --seed --force
-
-# 7. 启动服务
-php artisan serve --host=127.0.0.1 --port=8001
+# 交付目录已内置 PHP 8.3 与 vendor，可直接运行；也可用自己安装的 php（>= 8.2）
+.\.runtime\php83\php.exe artisan migrate:fresh --seed --force   # 重建并灌入干净演示数据
+.\.runtime\php83\php.exe artisan serve --host=127.0.0.1 --port=8001
 ```
 
 访问 **http://127.0.0.1:8001**（8000 端口可能被同机其他项目占用，故本项目使用 8001）。
+
+**可选环境**：
+
+- 默认数据库为 SQLite（`DB_CONNECTION=sqlite`）；如需 MySQL，在 `.env` 中配置 `DB_CONNECTION=mysql` 及 `DB_*` 并创建 `shiguang_coffee` 数据库，再执行 `artisan migrate --seed`。
+- 仅当需要重新安装 PHP 依赖时才运行 `composer install`；仅当需要复跑浏览器自动化测试时才运行 `npm install`（生产运行不需要 Node 构建）。
+- 修复/复验记录与可提交信息见 [`提交信息-地址账号与原型.md`](提交信息-地址账号与原型.md) 和 [`docs/交付修复与复验记录-2026-12-29.md`](docs/交付修复与复验记录-2026-12-29.md)。
 
 ### 演示账号
 
@@ -104,6 +96,12 @@ php artisan serve --host=127.0.0.1 --port=8001
 | --- | --- |
 | ![总览A](docs/screenshots/总览-A-启动与首页.png) | ![总览B](docs/screenshots/总览-B-点单与结算.png) |
 
+宽屏演示外壳（1440×900，新增）：
+
+| 登录页 | AI 咖啡顾问 |
+| --- | --- |
+| ![宽屏登录页](docs/screenshots/宽屏/01-登录页-1440x900.png) | ![宽屏 AI 顾问](docs/screenshots/宽屏/03-AI咖啡顾问-1440x900.png) |
+
 ## 四、功能清单（全部前后端贯通）
 
 - **认证**：注册（昵称/手机号/验证码/密码 8-16 位/同意协议）、密码登录、退出登录、忘记密码重置、微信/Apple 演示登录；未登录访问受保护页跳转 `/login`，已登录访问登录/注册跳 `/home`。
@@ -142,11 +140,13 @@ shiguang-coffee/
 │  ├─ xd/*.html                19 屏由 XD 原型精准导出的定位片段
 │  └─ views/app.blade.php      单壳页面：注入片段 + window.__SG__ 启动数据
 ├─ routes/web.php              页面 + API 路由
-├─ tests/                      Feature/Unit PHPUnit 自动化测试（36 个用例 / 411 断言）
+├─ tests/                      Feature/Unit PHPUnit 自动化测试（37 个用例 / 430 断言）
 ├─ docs/                       交付文档、截图、测试记录、SQL 备份、XD 原型
 ├─ tools/seed_if_empty.php     启动脚本用的首次灌数辅助脚本
+├─ tools/{shot.js,shiguang-e2e.js}  Playwright Core + 本机 Chrome 的真实浏览器 E2E
 ├─ 启动拾光咖啡.bat            一键启动脚本（Windows）
 ├─ .env.example / composer.json / README.md
+├─ .runtime/php83/             随交付附带的便携 PHP 8.3（不提交 Git）
 └─ vendor/                     Composer 依赖（随交付包提供）
 ```
 
@@ -200,21 +200,24 @@ shiguang-coffee/
 
 | 测试 | 结果 | 说明 |
 | --- | --- | --- |
-| PHPUnit Feature/Unit | **36 passed / 411 assertions**（2.95s） | 覆盖认证、验证码、注册、找回密码、全部页面渲染、目录、搜索模糊匹配、收藏、购物车合并/改删/券/备注/发票、下单/清券/积分成长、余额支付与不足、订单生命周期/取餐/售后/再来一单、越权访问、会员等级与积分兑换、领券、地址、订单排序、AI 规则推荐/大模型白名单/回退、demo 安全阀、验证码错误锁定、优惠券过期停用等 |
-| 浏览器 E2E（Chrome DevTools Protocol 脚本） | **93 / 93 PASS，FAILED 0，JS ERRORS 0** | 真实 Chrome 会话访问 `http://127.0.0.1:8001`，覆盖从启动页到注册、登录、首页轮播、菜单、商品、规格、购物车、优惠券、结算、支付成功、订单状态流转、会员、搜索、AI 顾问全链路；2 个预期 422（错误密码、重复注册） |
+| PHPUnit Feature/Unit | **37 passed / 430 assertions**（约 3.1s，2026-12-29 实测） | 覆盖认证、验证码、注册、找回密码、全部页面渲染、访客公开目录与登录后收藏态、搜索模糊匹配、收藏、购物车合并/改删/券/备注/发票、下单/清券/积分成长、余额支付与不足、订单生命周期/取餐/售后/再来一单、越权访问、会员等级与积分兑换、领券、地址、订单排序、AI 规则推荐/大模型白名单/回退、demo 安全阀、验证码错误锁定、优惠券过期停用等 |
+| 浏览器 E2E（Playwright Core 驱动本机 Chrome） | **93 / 93 PASS，FAILED 0，JS ERRORS 0** | 真实 Chrome 会话访问 `http://127.0.0.1:8001`，覆盖从启动页到注册、登录、首页轮播、菜单、商品、规格、购物车、优惠券、结算、支付成功、订单状态流转、会员、搜索、AI 顾问全链路；2 个预期 422（错误密码、重复注册）。售后用例已改为确认提交后断言「售后处理中」 |
+| 宽屏适配复测 | 1440×900、1366×768、1280×720、1180×800、1179×800、1024×768、390×844 均无脚本错误或横向溢出 | 只有 ≥1180px 显示左侧品牌；≥1280px 同时显示右侧亮点；手机视口只显示原型 |
 | 独立交叉审查 | 12 项发现：已修复/加固 10 项，保留并记录 2 项演示边界 | 见 [交叉验证记录](docs/交叉验证记录.md) |
-| 视觉比对 | 19 屏 + 2 个叠加态 + AI 弹层截图与 XD 拼图逐屏对比 | 见 [测试与验收报告](docs/测试与验收报告.md) |
+| 视觉比对 | 19 屏 + 2 个叠加态 + AI 弹层截图与 XD 拼图逐屏对比；新增宽屏品牌外壳截图 | 见 [测试与验收报告](docs/测试与验收报告.md)、[交付修复与复验记录](docs/交付修复与复验记录-2026-12-29.md) |
 
 复跑命令：
 
 ```powershell
-# 1) PHPUnit（内存 SQLite，自动迁移+灌种子，不影响开发库）
+# 0) 以下在项目根目录执行；php 可替换为 .\.runtime\php83\php.exe
+# 1) PHPUnit（内存 SQLite，自动迁移+灌种子，不影响演示库）
 php artisan test
 
-# 2) 浏览器 E2E（需先启动服务 + 重置演示数据）
+# 2) 浏览器 E2E（先安装一次 playwright-core，再启动服务 + 重置演示数据）
+npm install --no-audit --no-fund   # 使用本机 Chrome/Edge，不下载浏览器内核
 php artisan migrate:fresh --seed --force
 php artisan serve --host=127.0.0.1 --port=8001
-node tools/shiguang-e2e.js      # 脚本在工作区 tools/，输出在 docs/e2e-final.log 与 docs/screenshots/流程/
+node tools/shiguang-e2e.js         # 另一个终端执行；截图/结果在 shiguang-e2e-shots/e2e
 ```
 
 ## 九、交付文档
@@ -224,13 +227,15 @@ node tools/shiguang-e2e.js      # 脚本在工作区 tools/，输出在 docs/e2e
 | [UI评审与设计稿问题.md](docs/UI评审与设计稿问题.md) | 对 UI 原型的合理性审核、发现的矛盾/遗漏及我们的处理方式（1:1 与真实交互的取舍） |
 | [数据库与测试数据说明.md](docs/数据库与测试数据说明.md) | 22 张表结构、关系、状态与金额约定、种子数据逐项说明、重置与备份恢复 |
 | [测试与验收报告.md](docs/测试与验收报告.md) | 测试环境、PHPUnit 与 E2E 覆盖明细、视觉比对、缺陷与修复清单、手动验收路径 |
+| [交付修复与复验记录-2026-12-29.md](docs/交付修复与复验记录-2026-12-29.md) | 本轮真实缺陷（配置 BOM、访客公开接口 500、启动环境硬编码）、宽屏展示外壳、测试驱动修复与 37/430 + 93/93 复验证据 |
+| [提交信息-地址账号与原型.md](提交信息-地址账号与原型.md) | 可直接填到作业里的前端地址、后端地址、测试账号密码、UI 原型图地址 |
 | [交叉验证记录.md](docs/交叉验证记录.md) | 独立审查原话摘要、逐项处理结果、保留项与理由 |
 | [项目经验总结.md](docs/项目经验总结.md) | 项目过程与遇到的全部问题、解决经过与可复用经验（≥3 条，汇报可直接讲） |
 | [AI协作与加分说明.md](docs/AI协作与加分说明.md) | AI 咖啡顾问功能设计/配置/演示步骤，以及本项目如何用 AI 协作与交叉验证 |
 | `docs/screenshots/` | 19 屏成品截图、3 张联系表、30+ 张 E2E 流程截图、AI 顾问截图 |
 | `docs/design/` | 原始 XD 文件、UI 设计稿 19 屏总览拼图、图片资源表 |
 | `docs/database/shiguang_coffee.sql` | 演示数据库完整 SQL 备份（结构 + 种子数据，可导入还原） |
-| `docs/e2e-final.log` | 最终一次 E2E 完整日志（93/93） |
+| `docs/e2e-final.log` | 2026-12-29 修复后最终一次 E2E 完整日志（93/93，含真实提交售后） |
 
 ## 十、演示路径建议（汇报 3 分钟版）
 

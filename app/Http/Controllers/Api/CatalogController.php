@@ -21,11 +21,11 @@ class CatalogController extends Controller
     {
         $cat = $request->query('cat');
         $series = $request->query('series');
-        $products = $this->shop->menuProducts($cat, $series, true);
+        $products = $this->shop->menuProducts($cat, $series, true, $request->user());
         return response()->json([
             'products' => $products,
             'categories' => Category::orderBy('sort')->get(['key', 'name']),
-            'cart_count' => (int) $this->shop->ensureCart($request->user())->items()->sum('qty'),
+            'cart_count' => $request->user() ? (int) $this->shop->ensureCart($request->user())->items()->sum('qty') : 0,
         ]);
     }
 

@@ -126,7 +126,7 @@ class PageController extends Controller
         if (! in_array($cat, $validCats, true)) {
             $cat = 'all';
         }
-        $products = $this->shop->menuProducts($cat, $series ?: null, true);
+        $products = $this->shop->menuProducts($cat, $series ?: null, true, $request->user());
         $cartCount = (int) $this->shop->ensureCart($request->user())->items()->sum('qty');
         return $this->render('menu', 'menu', [
             'products' => $products,

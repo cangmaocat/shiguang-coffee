@@ -3,12 +3,12 @@
  */
 const path = require('path');
 const fs = require('fs');
-const { spawnSync } = require('child_process');
+const { DatabaseSync } = require('node:sqlite');
 const { launch, sleep } = require('./shot.js');
 
 const BASE = 'http://127.0.0.1:8001';
 const OUT = path.join(__dirname, '..', 'shiguang-e2e-shots', 'e2e');
-const MYSQL = 'D:\\VPN\\laragon\\bin\\mysql\\mysql-8.4.3-winx64\\bin\\mysql.exe';
+const DB_FILE = process.env.SHIGUANG_DB || path.join(__dirname, '..', 'database', 'database.sqlite');
 fs.mkdirSync(OUT, { recursive: true });
 
 const results = [];
@@ -17,9 +17,27 @@ function ok(name, cond, extra) {
     console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? '  | ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : ''));
 }
 function sql(q) {
-    const r = spawnSync(MYSQL, ['-uroot', 'shiguang_coffee', '-e', q], { encoding: 'utf8' });
-    if (r.status !== 0) throw new Error('mysql failed: ' + r.stderr);
-    return r.stdout;
+    // E2E 针对本机 SQLite 演示库；只用于回拨订单时间，避免真的等待 3 分钟。
+    const db = new DatabaseSync(DB_FILE);
+    try {
+        const query = q.trim();
+        if (/^UPDATE\s+orders\s+SET\s+paid_at\s*=\s*DATE_SUB\(NOW\(\),\s*INTERVAL\s+(\d+)\s+MINUTE\)\s+WHERE\s+id\s*=\s*(\d+)/i.test(query)) {
+            const [, minutes, id] = query.match(/INTERVAL\s+(\d+)\s+MINUTE\)\s+WHERE\s+id\s*=\s*(\d+)/i);
+            const dt = new Date(Date.now() - Number(minutes) * 60 * 1000);
+            const pad = (n) => String(n).padStart(2, '0');
+            const local = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+            db.prepare('UPDATE orders SET paid_at = ? WHERE id = ?').run(local, Number(id));
+            return '';
+        }
+        const stmt = db.prepare(query);
+        if (/^(SELECT|PRAGMA|WITH)\b/i.test(query)) {
+            return stmt.all().map((row) => Object.values(row).join('|')).join('\n') + '\n';
+        }
+        stmt.run();
+        return '';
+    } finally {
+        db.close();
+    }
 }
 
 (async () => {
@@ -121,7 +139,7 @@ function sql(q) {
     current = 'login-wrong';
     await fill(['13800138000', 'wrongpass1']);
     await click('[data-name="login-btn"]');
-    await sleep(700);
+    await waitFor(`(function(){var t=document.querySelector('.sg-toast'); return !!t && /密码|错误|不正确/.test(t.textContent)})()`, 5000);
     ok('错误密码登录失败且停留在登录页', (await ev('location.pathname')) === '/login');
     const wrongToast = await toast();
     ok('错误密码有错误提示', /密码|错误|不正确/.test(wrongToast || ''), wrongToast);
@@ -177,9 +195,11 @@ function sql(q) {
     const specBtn2 = await ev(`document.querySelector('[data-overlay="spec"]').querySelector('[data-k="30"]').textContent`);
     ok('弹层选择大杯实时改价 ¥36', specPrice2 === '36' && specBtn2 === '加入购物车 · ¥36', [specPrice2, specBtn2]);
     await click('[data-overlay="spec"] [data-k="29"]');
-    await sleep(700);
-    ok('弹层加入购物车成功并关闭', !(await ev(`!!document.querySelector('[data-overlay="spec"]')`)) && /已加入/.test(await toast() || ''));
-    let cart = (await api('GET', '/api/cart')).body;
+    await waitFor(`!document.querySelector('[data-overlay="spec"]')`, 6000);
+    await waitFor(`!!document.querySelector('.sg-toast')`, 3000);
+    const addedToast = await toast();
+    let cart = await waitCart(b => b.items[0] && b.items[0].qty === 2, 6000);
+    ok('弹层加入购物车成功并关闭', !(await ev(`!!document.querySelector('[data-overlay="spec"]')`)) && /已加入/.test(addedToast || ''), { addedToast, qty: cart.items[0] && cart.items[0].qty });
     ok('加购后购物车燕麦拿铁(大杯热饮半糖)数量为 2', cart.items[0].name === '燕麦拿铁' && cart.items[0].qty === 2 && cart.items[0].spec_text === '大杯 · 热饮 · 半糖', cart.items[0]);
 
     /* ================= 3. 菜单页 ================= */
@@ -224,7 +244,7 @@ function sql(q) {
     ok('取消收藏提示', /已取消收藏/.test(tFav || ''), tFav);
     await sleep(2100);
     await clickName('fav');
-    await sleep(450);
+    await waitFor(`!!document.querySelector('[data-overlay="fav"]')`, 4000);
     const favOverlay = await ev(`(function(){var o=document.querySelector('[data-overlay="fav"]'); return o ? o.textContent : null})()`);
     ok('再次收藏出现「已加入收藏」提示层', typeof favOverlay === 'string' && favOverlay.indexOf('已加入收藏') >= 0, favOverlay);
     await sleep(250);
@@ -380,9 +400,13 @@ function sql(q) {
     card0 = await ev(`(function(){var c=document.querySelector('.sg-order-card'); return c ? {pill:c.querySelector('.sg-order-pill').textContent, acts:[...c.querySelectorAll('[data-act]')].map(function(b){return b.textContent})} : null})()`);
     ok('确认取餐后订单变「已完成」并出现售后入口', card0 && card0.pill === '已完成' && card0.acts.indexOf('申请售后') >= 0, card0);
     await click('.sg-order-card [data-act="after"]');
-    await sleep(900);
+    await waitFor(`!!document.querySelector('.sg-sheet [data-act="ok"]')`, 4000);
+    await click('.sg-sheet [data-act="ok"]');
+    await waitFor(`(function(){var c=document.querySelector('.sg-order-card'); return !!c && /售后处理中/.test(c.querySelector('.sg-order-extra').textContent) && !c.querySelector('[data-act="after"]')})()`, 6000);
     const afterText = await ev(`(function(){var c=document.querySelector('.sg-order-card'); return c ? c.querySelector('.sg-order-extra').textContent : null})()`);
-    ok('申请售后后卡片显示售后状态', /售后/.test(afterText || ''), afterText);
+    const afterApi = (await api('GET', '/api/orders/' + orderId)).body;
+    const afterOrder = afterApi.order || afterApi;
+    ok('确认提交售后后卡片显示「售后处理中」且不可重复申请', afterText === '售后处理中' && afterOrder.after_sale_status === 'requested', { afterText, status: afterOrder.after_sale_status });
     await shot('17-orders-after-sale');
     /* 已完成订单再来一单 */
     const reordered = await ev(`(function(){var cs=[...document.querySelectorAll('.sg-order-card')]; var c=cs.find(function(x){return x.querySelector('.sg-order-pill').textContent==='已完成'}); if(!c) return false; var b=c.querySelector('[data-act="reorder"]'); if(!b) return false; b.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window})); return true})()`);
@@ -429,12 +453,13 @@ function sql(q) {
     ok('重复领取给出提示', /已经领取/.test(await toast() || ''));
     await sleep(2100);
     await b.goto(BASE + '/search?q=' + encodeURIComponent('燕麦'), 650);
+    await waitFor(`document.querySelectorAll('.sg-result-name').length >= 3`, 5000);
     const resNames = await ev(`[...document.querySelectorAll('.sg-result-name')].map(function(e){return e.textContent})`);
     ok('搜索「燕麦」命中 3 款', resNames.length === 3 && resNames.indexOf('燕麦拿铁') >= 0 && resNames.indexOf('桂花燕麦拿铁') >= 0 && resNames.indexOf('黑巧燕麦摩卡') >= 0, resNames);
     await shot('21-search-results');
     /* 输入框实时搜索 */
     await ev(`(function(){var i=document.querySelector('.sg-search-input'); i.value='桂花拿铁'; i.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
-    await sleep(900);
+    await waitFor(`(function(){var e=document.querySelector('.sg-result-name'); return !!e && e.textContent==='桂花燕麦拿铁'})()`, 5000);
     const res2 = await ev(`[...document.querySelectorAll('.sg-result-name')].map(function(e){return e.textContent})`);
     ok('输入「桂花拿铁」2-gram 模糊匹配到桂花燕麦拿铁', res2.length >= 1 && res2[0] === '桂花燕麦拿铁', res2);
     await ev(`(function(){var i=document.querySelector('.sg-search-input'); i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); return 1})()`);
@@ -457,12 +482,12 @@ function sql(q) {
     ok('清空搜索历史', (await ev(`document.querySelectorAll('.sg-hist-item').length`)) === 0 && await ev(`getComputedStyle(document.querySelector('[data-name="history-title"]')).display==='none'`));
     /* 热门词点击 */
     await clickName('hot-label-黄油可颂');
-    await sleep(750);
+    await waitFor(`(function(){var es=[...document.querySelectorAll('.sg-result-name')]; return es.length===1 && es[0].textContent==='黄油可颂'})()`, 5000);
     const resHot = await ev(`[...document.querySelectorAll('.sg-result-name')].map(function(e){return e.textContent})`);
     ok('点击热门词「黄油可颂」直接搜索', resHot.length === 1 && resHot[0] === '黄油可颂', resHot);
     /* 无结果 */
     await ev(`(function(){var i=document.querySelector('.sg-search-input'); i.value='zzzz不存在'; i.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
-    await sleep(850);
+    await waitFor(`(function(){var e=document.querySelector('.sg-search-results'); return !!e && /没有找到/.test(e.textContent)})()`, 5000);
     ok('无结果时显示空态提示', /没有找到/.test((await ev(`document.querySelector('.sg-search-results').textContent`)) || ''));
     await shot('23-search-empty');
 

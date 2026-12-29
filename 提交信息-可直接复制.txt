@@ -1,0 +1,17 @@
+拾光咖啡 SHIGUANG COFFEE · 作业提交信息
+==========================================
+
+前端地址：https://uunyhy-ip-183-236-45-226-free.tunnelmole.net/login
+前端测试账号：13800138000
+前端测试密码：coffee888
+
+后端地址：https://uunyhy-ip-183-236-45-226-free.tunnelmole.net/api
+后端测试账号：13800138000
+后端测试密码：coffee888
+
+UI原型图地址：https://raw.githubusercontent.com/cangmaocat/shiguang-coffee/main/docs/design/ui-prototype-overview.png
+
+演示验证码：123456
+项目：拾光咖啡（Laravel 12 到店自提点单系统）
+说明：前后端为同一个 Laravel 应用，后端是 /api REST API，账号通用。
+公网地址为本次会话的临时预览，需持久地址请用云托管账号部署同仓库，或在本机双击“启动拾光咖啡.bat”后访问 http://127.0.0.1:8001 。

@@ -1,0 +1,47 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.01s  
+
+   PASS  Tests\Feature\SecurityAndAiTest
+  ✓ ai advisor requires login and valid message                                                                  0.47s  
+  ✓ ai local rules recommend real menu products                                                                  0.07s  
+  ✓ ai remote reply is whitelisted and falls back on failure                                                     0.11s  
+  ✓ demo login is disabled outside demo mode                                                                     0.05s  
+  ✓ otp is bound to phone and locks after five wrong attempts                                                    0.06s  
+  ✓ percent coupon label is correct                                                                              0.04s  
+  ✓ expired or disabled coupons cannot be claimed or redeemed                                                    0.06s  
+  ✓ manual coupon selection rejects expired coupon                                                               0.05s  
+
+   PASS  Tests\Feature\ShopFlowTest
+  ✓ guests are redirected from protected pages                                                                   0.06s  
+  ✓ login page and wrong password                                                                                0.06s  
+  ✓ demo user can login and logout                                                                               0.06s  
+  ✓ register requires otp and agreement then creates user                                                        0.06s  
+  ✓ register rejects weak password and invalid phone                                                             0.05s  
+  ✓ forgot password resets password                                                                              0.06s  
+  ✓ third party demo login uses demo account                                                                     0.05s  
+  ✓ all pages render for authenticated user                                                                      0.17s  
+  ✓ catalog endpoints return seeded menu                                                                         0.06s  
+  ✓ public catalog endpoints work for guests without side effects                                                0.06s  
+  ✓ search matches fuzzy queries and records history                                                             0.07s  
+  ✓ favorite toggle updates count                                                                                0.06s  
+  ✓ seeded cart and auto coupon amounts                                                                          0.05s  
+  ✓ cart add merges same spec and updates or deletes item                                                        0.10s  
+  ✓ cart coupon modes and invalid coupon                                                                         0.08s  
+  ✓ cart note and invoice are saved and trimmed                                                                  0.07s  
+  ✓ wechat order creation persists order and clears cart                                                         0.06s  
+  ✓ order consumes coupon clears cart and counts points                                                          0.07s  
+  ✓ empty cart and invalid pickup slot cannot create order                                                       0.07s  
+  ✓ balance payment deducts balance                                                                              0.05s  
+  ✓ balance payment fails when insufficient                                                                      0.05s  
+  ✓ order lifecycle ready confirm pickup and after sale                                                          0.08s  
+  ✓ reorder adds previous items back to cart                                                                     0.09s  
+  ✓ user cannot view or modify another users order                                                               0.05s  
+  ✓ member payload tier and redeem                                                                               0.06s  
+  ✓ claim coupon adds wallet coupon and prevents duplicate claim                                                 0.06s  
+  ✓ addresses and profile meta                                                                                   0.04s  
+  ✓ order list places active orders before history                                                               0.05s  
+
+  Tests:    37 passed (430 assertions)
+  Duration: 3.03s
+

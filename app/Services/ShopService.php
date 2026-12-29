@@ -115,7 +115,7 @@ class ShopService
         ];
     }
 
-    public function menuProducts(?string $cat = null, ?string $series = null, bool $onlyMenu = true): array
+    public function menuProducts(?string $cat = null, ?string $series = null, bool $onlyMenu = true, ?User $user = null): array
     {
         $q = Product::with('category')->where('is_active', true)->orderBy('sort')->orderBy('id');
         if ($onlyMenu) {
@@ -127,7 +127,7 @@ class ShopService
         if ($series && $series !== 'all') {
             $q->where('series', $series);
         }
-        return $q->get()->map(fn (Product $p) => $this->productPayload($p))->values()->all();
+        return $q->get()->map(fn (Product $p) => $this->productPayload($p, $user))->values()->all();
     }
 
     /**
@@ -961,9 +961,8 @@ class ShopService
         ];
     }
 
-    public function homePayload(User $user): array
+    public function homePayload(?User $user = null): array
     {
-        $cart = $this->ensureCart($user);
         $banners = Banner::with('product')->where('is_active', true)->orderBy('sort')->orderBy('id')->get()->map(fn (Banner $b) => [
             'id' => $b->id,
             'kicker' => $b->kicker,
@@ -982,7 +981,8 @@ class ShopService
             'banners' => $banners,
             'categories' => $categories,
             'featured' => $featured,
-            'cart_count' => (int) $cart->items()->sum('qty'),
+            // 首页接口同时供未登录的访客浏览；只有登录用户才读取/初始化购物车。
+            'cart_count' => $user ? (int) $this->ensureCart($user)->items()->sum('qty') : 0,
             'claimable_coupon' => $this->claimableCoupon(),
         ];
     }

@@ -1,4 +1,6 @@
 *.log
+!docs/e2e-final.log
+!docs/phpunit-final-2026-12-29.log
 .DS_Store
 .env
 .env.backup
@@ -19,6 +21,8 @@
 /storage/*.key
 /storage/pail
 /vendor
+/.runtime/
+/shiguang-e2e-shots/
 Homestead.json
 Homestead.yaml
 Thumbs.db

@@ -703,6 +703,10 @@ html, body {
 .sg-ai { display: flex; flex-direction: column; gap: 10px; }
 .sg-ai-log { max-height: 292px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; -webkit-overflow-scrolling: touch; }
 .sg-ai-log::-webkit-scrollbar { width: 0; }
+.sg-ai-log.sg-scrolled {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 24px);
+}
 .sg-ai-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; box-sizing: border-box; }
 .sg-ai-msg.bot { align-self: flex-start; background: #F6EFE4; color: #241611; border-top-left-radius: 4px; }
 .sg-ai-msg.user { align-self: flex-end; background: #241611; color: #F8F3EC; border-top-right-radius: 4px; }
@@ -724,4 +728,183 @@ html, body {
 .sg-ai-input:focus { border-color: #C0763C; }
 .sg-ai-send { flex: none; height: 38px; padding: 0 16px; border-radius: 19px; border: 0; background: #241611; color: #F8F3EC; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; }
 .sg-ai-send:disabled { opacity: .55; }
+
+/* ==================================================================
+   宽屏演示外壳（≥1100px）：提升电脑 / 投影场景的展示质感。
+   仅在舞台外增加品牌氛围与项目亮点，不改变舞台内的原型布局。
+================================================================== */
+.sg-desktop { display: none; }
+
+@media (min-width: 1180px) {
+    .sg-body {
+        background:
+            radial-gradient(760px 520px at 12% 18%, rgba(217, 165, 102, .20) 0%, rgba(217, 165, 102, 0) 68%),
+            radial-gradient(640px 520px at 88% 84%, rgba(192, 118, 60, .16) 0%, rgba(192, 118, 60, 0) 70%),
+            linear-gradient(138deg, #150d09 0%, #281810 46%, #1a100b 100%);
+    }
+    .sg-body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: .35;
+        background-image: radial-gradient(rgba(248, 243, 236, .20) .7px, transparent .9px);
+        background-size: 22px 22px;
+        -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9), transparent 72%);
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9), transparent 72%);
+    }
+    .sg-stage {
+        border-radius: 30px;
+        box-shadow:
+            0 0 0 1px rgba(255, 244, 225, .10),
+            0 46px 110px rgba(0, 0, 0, .58),
+            0 12px 34px rgba(0, 0, 0, .38);
+    }
+    .sg-desktop-brand {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        left: clamp(40px, 5vw, 120px);
+        top: 50%;
+        width: clamp(320px, 26vw, 380px);
+        transform: translateY(-50%);
+        z-index: 2;
+        color: #F8F3EC;
+    }
+    .sg-desktop-eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #D9A566;
+        font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 2.2px;
+        white-space: nowrap;
+    }
+    .sg-desktop-mark { width: 44px; height: 44px; color: #D9A566; flex: none; }
+    .sg-desktop-title {
+        margin: 30px 0 0;
+        font-family: 'STZhongsong', 'SimSun', 'Songti SC', serif;
+        font-size: clamp(54px, 5vw, 76px);
+        font-weight: 400;
+        line-height: 1.16;
+        letter-spacing: 6px;
+        color: #FBF5EA;
+        text-shadow: 0 16px 40px rgba(0, 0, 0, .32);
+        white-space: nowrap;
+    }
+    .sg-desktop-title span { color: #E2B57B; }
+    .sg-desktop-en {
+        margin-top: 18px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 10.5px;
+        letter-spacing: 3px;
+        color: rgba(226, 181, 123, .78);
+        white-space: nowrap;
+    }
+    .sg-desktop-lead {
+        margin: 30px 0 0;
+        padding-left: 18px;
+        border-left: 2px solid rgba(217, 165, 102, .58);
+        color: rgba(248, 243, 236, .78);
+        font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+        font-size: 15px;
+        line-height: 2;
+        letter-spacing: 1px;
+    }
+    .sg-desktop-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    .sg-desktop-tags span {
+        padding: 8px 15px;
+        border: 1px solid rgba(217, 165, 102, .30);
+        border-radius: 18px;
+        background: rgba(248, 243, 236, .045);
+        color: rgba(248, 243, 236, .84);
+        font-size: 12px;
+        letter-spacing: 1px;
+        backdrop-filter: blur(6px);
+    }
+    .sg-desktop-foot {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 48px;
+        color: rgba(248, 243, 236, .38);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 9.5px;
+        letter-spacing: 2.2px;
+        white-space: nowrap;
+    }
+    .sg-desktop-foot i { width: 22px; height: 1px; background: rgba(217, 165, 102, .34); }
+}
+
+@media (min-width: 1280px) {
+    .sg-desktop-notes {
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+        position: fixed;
+        right: clamp(40px, 5vw, 100px);
+        top: 50%;
+        width: clamp(272px, 22vw, 316px);
+        transform: translateY(-50%);
+        z-index: 2;
+        color: #F8F3EC;
+    }
+    .sg-desktop-side-label {
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(217, 165, 102, .22);
+        color: rgba(226, 181, 123, .82);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 2.5px;
+    }
+    .sg-desktop-feature { display: flex; align-items: flex-start; gap: 16px; }
+    .sg-desktop-num {
+        flex: none;
+        margin-top: 2px;
+        color: #D9A566;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 13px;
+        font-style: italic;
+        letter-spacing: .5px;
+    }
+    .sg-desktop-feature strong {
+        display: block;
+        color: rgba(251, 245, 234, .95);
+        font-family: 'STZhongsong', 'SimSun', serif;
+        font-size: 18px;
+        font-weight: 400;
+        letter-spacing: 1.2px;
+    }
+    .sg-desktop-feature p {
+        margin: 8px 0 0;
+        color: rgba(248, 243, 236, .52);
+        font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+        font-size: 12px;
+        line-height: 1.85;
+        letter-spacing: .3px;
+    }
+    .sg-desktop-demo {
+        margin-top: 6px;
+        padding: 18px 20px;
+        border: 1px solid rgba(217, 165, 102, .22);
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(248, 243, 236, .075), rgba(248, 243, 236, .025));
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .18);
+        backdrop-filter: blur(8px);
+    }
+    .sg-desktop-demo span { display: block; color: rgba(226, 181, 123, .86); font-size: 10.5px; letter-spacing: 1.5px; }
+    .sg-desktop-demo strong {
+        display: block;
+        margin-top: 7px;
+        color: #FBF5EA;
+        font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        font-size: 24px;
+        font-weight: 500;
+        letter-spacing: 2px;
+    }
+    .sg-desktop-demo small { display: block; margin-top: 7px; color: rgba(248, 243, 236, .44); font-size: 10.5px; line-height: 1.65; }
+}
 .sg-ai-source { font-size: 9px; color: #B5A496; text-align: center; padding-top: 2px; line-height: 1.4; }

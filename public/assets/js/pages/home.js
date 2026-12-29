@@ -38,6 +38,11 @@
     var idleCss = dots[1] ? dots[1].style.cssText : '';
     var timer = null;
 
+    // 预加载三帧主视觉：轮播切到第 2/3 帧时不出现占位底色闪烁（弱网/公网访问尤其明显）。
+    banners.forEach(function (b) {
+        if (b && b.image) { var preload = new Image(); preload.src = b.image; }
+    });
+
     function paintDots() {
         var cx0 = 175.5, step = 12.75;
         dots.forEach(function (dot, i) {

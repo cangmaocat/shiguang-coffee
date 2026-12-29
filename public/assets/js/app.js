@@ -509,7 +509,10 @@
                 var quick = ['想喝点提神的', '来杯奶咖', '不甜的有什么推荐', '搭配什么甜点', '预算 30 以内'];
                 var busy = false;
 
-                function scrollDown() { log.scrollTop = log.scrollHeight; }
+                // 对话变长后顶部只露出上一轮气泡的半截边时，用渐隐遮罩收尾，避免出现突兀的色条。
+                function syncScrollFade() { log.classList.toggle('sg-scrolled', log.scrollTop > 2); }
+                function scrollDown() { log.scrollTop = log.scrollHeight; syncScrollFade(); }
+                log.addEventListener('scroll', syncScrollFade);
                 function bubble(text, who) {
                     var el = document.createElement('div');
                     el.className = 'sg-ai-msg ' + who;

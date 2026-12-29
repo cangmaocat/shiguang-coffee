@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
@@ -227,6 +228,35 @@ class ShopFlowTest extends TestCase
             ->assertJsonPath('product.is_favorite', true);
 
         $this->getJson('/api/products/999999')->assertNotFound();
+    }
+
+    public function test_public_catalog_endpoints_work_for_guests_without_side_effects(): void
+    {
+        // 回归：/api/home 曾在访客访问时把 null 传给 homePayload(User)，导致 500；
+        // /api/menu 的购物车数量也应在未登录时安全返回 0，而不是报错或创建购物车。
+        $cartCountBefore = Cart::count();
+
+        $home = $this->getJson('/api/home')->assertOk()
+            ->assertJsonCount(3, 'banners')
+            ->assertJsonCount(2, 'featured')
+            ->assertJsonPath('cart_count', 0)
+            ->assertJsonPath('featured.0.is_favorite', false);
+        $this->assertStringStartsWith('{', $home->getContent(), 'JSON 响应不得带 BOM 或其他前置输出');
+        $this->assertStringContainsString('application/json', (string) $home->headers->get('content-type'));
+
+        $menu = $this->getJson('/api/menu')->assertOk()->assertJsonCount(8, 'products')->assertJsonPath('cart_count', 0);
+        $this->assertSame($cartCountBefore, Cart::count(), '访客浏览目录不应创建购物车');
+        $this->assertFalse((bool) collect($menu->json('products'))->firstWhere('name', '燕麦拿铁')['is_favorite']);
+
+        $product = $this->getJson('/api/products/1')->assertOk()
+            ->assertJsonPath('product.name', '燕麦拿铁')
+            ->assertJsonPath('product.is_favorite', false);
+        $this->assertStringStartsWith('{', $product->getContent());
+
+        // 登录后同一目录接口应返回真实的收藏状态
+        $this->loginDemo();
+        $authedMenu = $this->getJson('/api/menu')->assertOk()->assertJsonPath('cart_count', 3);
+        $this->assertTrue((bool) collect($authedMenu->json('products'))->firstWhere('name', '燕麦拿铁')['is_favorite']);
     }
 
     // ---------- 搜索 ----------
