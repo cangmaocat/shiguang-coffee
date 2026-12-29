@@ -79,7 +79,12 @@ echo.
 echo 提示：请保持这个黑色窗口不要关闭；关闭后网页服务会停止。
 echo.
 start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process '%URL%'"
-"%PHP%" artisan serve --host=127.0.0.1 --port=%PORT%
+rem 直接从 public 目录启动 PHP 内置服务器，不经过 Symfony 子进程，兼容含中文的 Windows 路径。
+pushd "%APP_DIR%public"
+"%PHP%" -S 127.0.0.1:%PORT% "..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php"
+set "SERVER_EXIT=%ERRORLEVEL%"
+popd
 echo.
 echo 拾光咖啡服务已停止。
 pause
+exit /b %SERVER_EXIT%

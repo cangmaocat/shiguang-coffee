@@ -30,7 +30,7 @@
 1. 优先选用项目内 `.runtime\php83\php.exe`（PHP 8.3.38，已启用 Laravel 所需扩展，命令行与网页均可用）；
 2. 没有 `.env` 时从 `.env.example` 生成并创建 APP_KEY；
 3. 使用项目内 **SQLite** 数据库 `database/database.sqlite`（无需 MySQL / Navicat）；首次运行自动迁移，空库自动写入演示数据；
-4. 在 **http://127.0.0.1:8001** 启动服务并自动打开浏览器。
+4. 从 `public` 目录直接启动 PHP 内置服务器（不经过 Symfony 子进程，兼容含中文/空格的 Windows 路径），在 **http://127.0.0.1:8001** 启动服务并自动打开浏览器。
 
 > 交付文件夹已附带 `.runtime/php83`（约 88MB）和 `vendor`，断网也能运行；`.runtime` 被 `.gitignore` 排除，从 GitHub 克隆时请自备 PHP 8.2+ 或复制该目录。
 
@@ -41,7 +41,10 @@ cd shiguang-coffee
 
 # 交付目录已内置 PHP 8.3 与 vendor，可直接运行；也可用自己安装的 php（>= 8.2）
 .\.runtime\php83\php.exe artisan migrate:fresh --seed --force   # 重建并灌入干净演示数据
-.\.runtime\php83\php.exe artisan serve --host=127.0.0.1 --port=8001
+# 先进入 public 再启动内置服务器（中文路径下比 artisan serve 的子进程方式更稳）
+Push-Location .\public
+..\.runtime\php83\php.exe -S 127.0.0.1:8001 "..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php"
+Pop-Location
 ```
 
 访问 **http://127.0.0.1:8001**（8000 端口可能被同机其他项目占用，故本项目使用 8001）。
@@ -216,7 +219,7 @@ php artisan test
 # 2) 浏览器 E2E（先安装一次 playwright-core，再启动服务 + 重置演示数据）
 npm install --no-audit --no-fund   # 使用本机 Chrome/Edge，不下载浏览器内核
 php artisan migrate:fresh --seed --force
-php artisan serve --host=127.0.0.1 --port=8001
+# 另一个终端启动服务：双击「启动拾光咖啡.bat」；或在 ASCII 路径下 php artisan serve --host=127.0.0.1 --port=8001
 node tools/shiguang-e2e.js         # 另一个终端执行；截图/结果在 shiguang-e2e-shots/e2e
 ```
 
