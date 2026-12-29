@@ -9,7 +9,7 @@
 后端测试账号：13800138000
 后端测试密码：coffee888
 
-UI原型图地址：https://uunyhy-ip-183-236-45-226-free.tunnelmole.net/assets/prototype/ui-prototype-overview.png
+UI原型图地址：https://uunyhy-ip-183-236-45-226-free.tunnelmole.net/assets/prototype/ui-prototype-overview.jpg
 UI原型图备份地址：https://raw.githubusercontent.com/cangmaocat/shiguang-coffee/main/docs/design/ui-prototype-overview.png
 
 演示验证码：123456
