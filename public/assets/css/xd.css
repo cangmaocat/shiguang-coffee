@@ -1,0 +1,65 @@
+/* ------------------------------------------------------------------
+   拾光咖啡 · XD 片段基础样式
+   片段由 tools/xd2/build.js 从 design.xd 逐节点导出，位置/字号/颜色均来自设计稿，
+   本文件只提供让这些绝对定位节点正确显示的"骨架"规则。
+------------------------------------------------------------------ */
+.xd {
+    position: relative;
+    width: 375px;
+    height: 812px;
+    overflow: hidden;
+    isolation: isolate;
+    background: rgba(248, 243, 236, 1);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+}
+
+.xd[data-page="splash"] {
+    background: rgba(29, 17, 11, 1);
+}
+
+/* 叠层（规格弹层 / 收藏提示）自身不带底色 */
+.xd.sg-overlay-xd {
+    background: transparent;
+}
+
+.xd .xd-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 375px;
+    height: 812px;
+}
+
+.xd .g,
+.xd .s,
+.xd .t,
+.xd .p {
+    position: absolute;
+}
+
+/* 静态节点不拦截点击，交互由 JS 明确绑定后打开 pointer-events */
+.xd .s,
+.xd .t,
+.xd svg.p,
+.xd .hot-layer {
+    pointer-events: none;
+}
+
+.xd .t {
+    white-space: pre;
+}
+
+/* XD 自带的热区是按原稿写死的，数据变化后会错位；本项目的交互统一由 JS 绑定节点 */
+.xd .hot-layer {
+    display: none !important;
+}
+
+.xd .hot-layer .hot {
+    pointer-events: auto;
+}
+
+.xd svg.p {
+    overflow: visible;
+}

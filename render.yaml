@@ -1,0 +1,35 @@
+# Render.com 一键部署蓝图：仓库里存在本文件时，选 Blueprint 即可自动建服务
+services:
+  - type: web
+    name: shiguang-coffee
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        value: "base64:dgFiHamC07NuPKYNeJGCuv/EfTW8ExXTL8Rmpxtk38U="
+      - key: APP_LOCALE
+        value: zh_CN
+      - key: APP_TIMEZONE
+        value: Asia/Shanghai
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: SHIGUANG_DEMO_MODE
+        value: "true"
+      - key: SHIGUANG_DEMO_OTP
+        value: "123456"
+      - key: SHIGUANG_PAYMENT_MODE
+        value: simulated
+      - key: SHIGUANG_PREPARE_SECONDS
+        value: "180"
