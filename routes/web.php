@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AiController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\OverviewController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
@@ -56,6 +57,10 @@ Route::prefix('api')->group(function () {
     Route::get('/menu', [CatalogController::class, 'menu']);
     Route::get('/products/{id}', [CatalogController::class, 'product'])->whereNumber('id');
 });
+
+// 后端总入口：直接访问 /api 时展示服务状态、接口目录与测试账号（不再返回 404）。
+Route::get('/api', [OverviewController::class, 'index'])->name('api.overview');
+Route::get('/api/', [OverviewController::class, 'index']);
 
 /*
 |--------------------------------------------------------------------------

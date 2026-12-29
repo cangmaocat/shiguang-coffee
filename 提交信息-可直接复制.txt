@@ -14,5 +14,5 @@ UI原型图备份地址：https://raw.githubusercontent.com/cangmaocat/shiguang-
 
 演示验证码：123456
 项目：拾光咖啡（Laravel 12 到店自提点单系统）
-说明：前后端为同一个 Laravel 应用，后端是 /api REST API，账号通用。
+说明：前后端为同一个 Laravel 应用，后端是 /api REST API，账号通用；直接打开后端地址可查看服务状态与接口目录。
 公网地址为本次会话的临时预览，需持久地址请用云托管账号部署同仓库，或在本机双击“启动拾光咖啡.bat”后访问 http://127.0.0.1:8001 。

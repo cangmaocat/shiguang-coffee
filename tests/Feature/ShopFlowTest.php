@@ -253,6 +253,17 @@ class ShopFlowTest extends TestCase
             ->assertJsonPath('product.is_favorite', false);
         $this->assertStringStartsWith('{', $product->getContent());
 
+        // 后端总入口不再是 404：浏览器得到可视化导航页，JSON 客户端得到服务与接口目录。
+        $this->get('/api')->assertOk()->assertSee('拾光咖啡 API')->assertSee('/api/ai/recommend');
+        $this->get('/api/')->assertOk()->assertSee('演示账号');
+        $index = $this->getJson('/api')->assertOk()
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('framework', 'Laravel '.app()->version())
+            ->assertJsonPath('demo_account.phone', '13800138000')
+            ->assertJsonCount(3, 'endpoint_groups');
+        $this->assertStringStartsWith('{', $index->getContent(), 'API 总入口 JSON 也不得带 BOM');
+        $this->assertGreaterThanOrEqual(30, $index->json('total_endpoints'));
+
         // 登录后同一目录接口应返回真实的收藏状态
         $this->loginDemo();
         $authedMenu = $this->getJson('/api/menu')->assertOk()->assertJsonPath('cart_count', 3);
