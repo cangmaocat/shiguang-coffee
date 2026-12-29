@@ -1,14 +1,23 @@
-# 拾光咖啡 SHIGUANG COFFEE —— 免费云平台（Render）部署镜像
+# 拾光咖啡 SHIGUANG COFFEE —— 云端部署镜像（腾讯云 CloudBase 云托管 / Render 通用）
 # 阶段一：在干净环境里装 Composer 依赖（vendor 不进仓库，构建时现装）
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --prefer-dist --no-interaction --no-scripts --no-plugins --optimize-autoloader
+# 国内构建走阿里云 Composer 镜像，避免拉包超时
+RUN composer config -g repos.packagist composer https://mirrors.aliyun.com/composer/ \
+    && composer install --no-dev --prefer-dist --no-interaction --no-scripts --no-plugins --optimize-autoloader
 
 # 阶段二：PHP 8.3 + Apache 运行环境
 FROM php:8.3-apache
 
-RUN apt-get update && apt-get install -y --no-install-recommends libonig-dev \
+# 换成阿里云 Debian 镜像源后再装扩展，云端构建更快更稳
+RUN set -eux; \
+    if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+        sed -i 's|deb.debian.org|mirrors.aliyun.com|g; s|security.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources; \
+    else \
+        sed -i 's|deb.debian.org|mirrors.aliyun.com|g; s|security.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list; \
+    fi; \
+    apt-get update && apt-get install -y --no-install-recommends libonig-dev \
     && docker-php-ext-install -j"$(nproc)" mbstring pdo_mysql pdo_sqlite bcmath opcache \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
